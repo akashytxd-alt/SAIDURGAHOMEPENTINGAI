@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "security": {
+    "ownerClaimed": false
+  },
+  "company": {
+    "id": "comp_sai_durga_hyd",
+    "name": "Sai Durga Home Painting",
+    "tagline": "Your Business. Your Workers. Your Accounts. One Intelligent Assistant.",
+    "ownerName": "Sai Durga Management",
+    "phone": "+91 98480 11223",
+    "email": "office@saidurgapainting.in",
+    "address": "Plot 42, Madhapur Main Road, HITEC City",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "gstin": "36AABCS4821K1Z5",
+    "currency": "INR",
+    "currencySymbol": "₹",
+    "timezone": "Asia/Kolkata",
+    "defaultLanguage": "en",
+    "logoUrl": "/src/assets/images/company_emblem_1796403104747.jpg",
+    "reminderConfig": {
+      "missingAttendanceHour": 11,
+      "salaryClosingDay": 1,
+      "billDueAlertDays": 5,
+      "highAdvanceThreshold": 4000,
+      "enableVoiceReplies": true
+    },
+    "updatedAt": "2026-12-05T07:31:14.711Z"
+  },
+  "users": [
+    {
+      "id": "usr_owner_1",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "Sai Durga Owner",
+      "email": "owner@saidurgapainting.in",
+      "phone": "9848011223",
+      "role": "owner",
+      "assignedSiteIds": [],
+      "active": true,
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z"
+    },
+    {
+      "id": "usr_sup_pmr",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "Venkat Rao",
+      "email": "venkat.pmr@saidurgapainting.in",
+      "phone": "9848210455",
+      "role": "supervisor",
+      "assignedSiteIds": [
+        "site_pmr_agratha"
+      ],
+      "active": true,
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z"
+    },
+    {
+      "id": "usr_sup_sia",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "Srinivas Reddy",
+      "email": "srinivas.sia@saidurgapainting.in",
+      "phone": "9701458220",
+      "role": "supervisor",
+      "assignedSiteIds": [
+        "site_india_sia"
+      ],
+      "active": true,
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z"
+    },
+    {
+      "id": "usr_acc_1",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "Lakshmi Devi",
+      "email": "accounts@saidurgapainting.in",
+      "phone": "9849055612",
+      "role": "accountant",
+      "assignedSiteIds": [],
+      "active": true,
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z"
+    }
+  ],
+  "sites": [
+    {
+      "id": "site_pmr_agratha",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "PMR AGRATHA",
+      "clientName": "",
+      "location": "Kokapet, Hyderabad, Telangana",
+      "startDate": "2026-12-05",
+      "contractRate": 0,
+      "estimatedSqft": 0,
+      "workDescription": "",
+      "supervisorName": "Venkat Rao",
+      "supervisorPhone": "9848210455",
+      "status": "active",
+      "imageUrl": "/src/assets/images/site_pmr_agratha_1796403105937.jpg",
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z",
+      "createdBy": "usr_owner_1"
+    },
+    {
+      "id": "site_india_sia",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "INDIA SIA PROSPERA",
+      "clientName": "",
+      "location": "Tellapur, Hyderabad, Telangana",
+      "startDate": "2026-12-05",
+      "contractRate": 0,
+      "estimatedSqft": 0,
+      "workDescription": "",
+      "supervisorName": "Srinivas Reddy",
+      "supervisorPhone": "9701458220",
+      "status": "active",
+      "imageUrl": "/src/assets/images/site_india_sia_1796403106701.jpg",
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z",
+      "createdBy": "usr_owner_1"
+    },
+    {
+      "id": "site_third_tbd",
+      "companyId": "comp_sai_durga_hyd",
+      "name": "THIRD SITE – Add site name later",
+      "clientName": "",
+      "location": "Gachibowli, Hyderabad, Telangana",
+      "startDate": "2026-12-05",
+      "contractRate": 0,
+      "estimatedSqft": 0,
+      "workDescription": "",
+      "supervisorName": "Unassigned",
+      "supervisorPhone": "",
+      "status": "on_hold",
+      "createdAt": "2026-12-05T07:31:14.711Z",
+      "updatedAt": "2026-12-05T07:31:14.711Z",
+      "createdBy": "usr_owner_1"
+    }
+  ],
+  "workers": [],
+  "workerAssignments": [],
+  "attendance": [],
+  "workerTransactions": [],
+  "expenses": [],
+  "workEntries": [],
+  "bills": [],
+  "clientPayments": [],
+  "monthlyClosings": [],
+  "auditLogs": [
+    {
+      "id": "aud_17761e4184d1",
+      "companyId": "comp_sai_durga_hyd",
+      "actorId": "usr_owner_1",
+      "actorName": "Sai Durga Owner",
+      "actorRole": "owner",
+      "action": "USER_LOGIN",
+      "entityType": "user",
+      "entityId": "usr_owner_1",
+      "summary": "Sai Durga Owner (owner) signed in",
+      "source": "system",
+      "createdAt": "2026-12-05T12:11:08.014Z"
+    }
+  ],
+  "aiCommandLogs": []
+}

@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-navy-950: #050d1a;
+  --color-navy-900: #081426;
+  --color-navy-850: #0c1c33;
+  --color-navy-800: #11243b;
+  --color-navy-700: #193250;
+  --color-navy-600: #234368;
+  --color-gold-300: #edd699;
+  --color-gold-400: #e2c26b;
+  --color-gold-500: #d4af57;
+  --color-gold-600: #b8943f;
+  --color-ink-primary: #f5f7fa;
+  --color-ink-secondary: #9bb0c9;
+  --color-ink-muted: #6c839e;
+
+  --font-display: "Outfit", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body {
+    background-color: #081426;
+    color: #f5f7fa;
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #081426;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 87, 0.22);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 87, 0.42);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes orbRotate {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 0.85; }
+}
+
+@keyframes orbWave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.jarvis-ring-slow {
+  animation: orbRotate 18s linear infinite;
+}
+
+.jarvis-ring-reverse {
+  animation: orbRotate 12s linear infinite reverse;
+}
+
+.jarvis-pulse {
+  animation: orbPulse 2.4s ease-in-out infinite;
+}
+
+.jarvis-bar {
+  animation: orbWave 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-ring-slow,
+  .jarvis-ring-reverse,
+  .jarvis-pulse,
+  .jarvis-bar {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,165 @@
+name: Android APK & Play Store AAB Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Android versionCode (integer, must increase for every Play Console upload)'
+        required: false
+        default: '1'
+      version_name:
+        description: 'Android versionName (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+      server_url:
+        description: 'Optional hosted backend URL (https://...) for Capacitor live server mode'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android APK & Signed AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 36 & Build Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Node dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run TypeScript lint & ERP automated tests
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build web assets & sync Capacitor Android
+        env:
+          CAPACITOR_SERVER_URL: ${{ inputs.server_url || vars.CAPACITOR_SERVER_URL || '' }}
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Resolve version & release signing keystore
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          INPUT_VER_CODE: ${{ inputs.version_code }}
+          INPUT_VER_NAME: ${{ inputs.version_name }}
+        run: |
+          VER_CODE="${INPUT_VER_CODE:-${{ github.run_number }}}"
+          VER_NAME="${INPUT_VER_NAME:-1.0.${{ github.run_number }}}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VER_NAME="${GITHUB_REF#refs/tags/v}"
+            VER_CODE="${{ github.run_number }}"
+          fi
+          echo "ANDROID_VERSION_CODE=${VER_CODE}" >> "$GITHUB_ENV"
+          echo "ANDROID_VERSION_NAME=${VER_NAME}" >> "$GITHUB_ENV"
+
+          if [ -n "${KEYSTORE_B64}" ]; then
+            echo "${KEYSTORE_B64}" | base64 --decode > "${GITHUB_WORKSPACE}/android/release-keystore.jks"
+            echo "ANDROID_KEYSTORE_PATH=${GITHUB_WORKSPACE}/android/release-keystore.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=${KEYSTORE_PASS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=${KEY_PASS:-$KEYSTORE_PASS}" >> "$GITHUB_ENV"
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK & AAB via Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          mkdir -p ../build-artifacts
+
+          # Always build directly installable Debug APK for quick mobile testing
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../build-artifacts/SAI-DURGA-JARVIS-debug.apk
+
+          if [ "${{ steps.signing.outputs.has_keystore }}" = "true" ]; then
+            ./gradlew assembleRelease bundleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../build-artifacts/SAI-DURGA-JARVIS-release-signed.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../build-artifacts/SAI-DURGA-JARVIS-playstore-signed.aab
+            jarsigner -verify -verbose -certs ../build-artifacts/SAI-DURGA-JARVIS-playstore-signed.aab | tail -n 10
+          else
+            ./gradlew bundleRelease --no-daemon
+            cp app/build/outputs/bundle/release/app-release.aab ../build-artifacts/SAI-DURGA-JARVIS-unsigned.aab
+          fi
+
+      - name: Clean up decoded keystore file
+        if: always()
+        run: rm -f "${GITHUB_WORKSPACE}/android/release-keystore.jks"
+
+      - name: Upload APK artifact (Direct Android phone install)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAI-DURGA-JARVIS-APK
+          path: build-artifacts/*.apk
+          if-no-files-found: error
+
+      - name: Upload AAB artifact (Google Play Console)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAI-DURGA-JARVIS-PlayStore-AAB
+          path: build-artifacts/*.aab
+          if-no-files-found: error
+
+      - name: Attach APK & Signed AAB to GitHub Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build-artifacts/*
+
+      - name: Write build summary
+        if: always()
+        run: |
+          echo "### SAI DURGA JARVIS Android Build" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Package ID:** \`com.saidurga.jarviserp\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Version:** \`${ANDROID_VERSION_NAME}\` (versionCode \`${ANDROID_VERSION_CODE}\`)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.signing.outputs.has_keystore }}" = "true" ]; then
+            echo "- **APK:** \`SAI-DURGA-JARVIS-release-signed.apk\` & \`SAI-DURGA-JARVIS-debug.apk\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Play Console AAB:** \`SAI-DURGA-JARVIS-playstore-signed.aab\` (Signed & ready for Google Play Console)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- **APK:** \`SAI-DURGA-JARVIS-debug.apk\` (Ready to install directly on your Android phone)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **AAB Notice:** \`SAI-DURGA-JARVIS-unsigned.aab\` was built unsigned because \`ANDROID_KEYSTORE_BASE64\` secret is not configured yet. Follow \`ANDROID_BUILD_GUIDE.md\` to add your Play Store upload keystore secrets so the \`.aab\` is signed automatically." >> "$GITHUB_STEP_SUMMARY"
+          fi

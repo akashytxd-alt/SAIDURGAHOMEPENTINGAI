@@ -1,0 +1,6 @@
+{
+  "name": "SAI DURGA AI – JARVIS",
+  "description": "AI-powered painting contractor ERP for Sai Durga Home Painting, Hyderabad — managing sites, workers, attendance, khata, salary, expenses, painting work, client billing, reports, and Hindi voice commands.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

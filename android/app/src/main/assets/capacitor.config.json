@@ -1,0 +1,12 @@
+{
+	"appId": "com.saidurga.jarviserp",
+	"appName": "SAI DURGA JARVIS",
+	"webDir": "dist",
+	"backgroundColor": "#081426",
+	"android": {
+		"backgroundColor": "#081426",
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	}
+}
